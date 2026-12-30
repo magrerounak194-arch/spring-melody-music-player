@@ -1,0 +1,12 @@
+<resources>
+    <color name="bg_dark">#0D1418</color>
+    <color name="glass_fill">#38FFFFFF</color>
+    <color name="glass_stroke">#55FFFFFF</color>
+    <color name="text_primary">#FFFFFFFF</color>
+    <color name="text_secondary">#CCF0F4F8</color>
+    <color name="text_muted">#99E0E8F0</color>
+    <color name="accent_spring">#7CE7FF</color>
+    <color name="accent_rose">#FF9EC7</color>
+    <color name="accent_gold">#FFD27F</color>
+    <color name="ic_launcher_background">#123438</color>
+</resources>
