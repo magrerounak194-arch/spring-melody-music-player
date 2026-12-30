@@ -97,6 +97,20 @@ enum class ArtShape(val label: String) {
     VINYL_DISC("Spinning Vinyl")
 }
 
+enum class CatDanceMode(val label: String) {
+    FLOATING("Floating Cat"),
+    STAGE("Center Stage"),
+    OFF("Off")
+}
+
+enum class CatDanceStyle(val label: String, val desc: String) {
+    HIP_HOP("Hip-Hop Groove", "Smooth side-step, bounce & all 4 poses"),
+    BEAT_DROP("Beat Drop Jump", "High-energy jumps & bass squash-stretch"),
+    CHILL_VIBE("Chill Vibe Sway", "Gentle relaxed sway & head bob"),
+    PARTY_SPIN("Party Flip & Spark", "Playful mirror flips & extra music notes"),
+    ORIGINAL_PHOTO("Original Photo", "Exact original cat photo bouncing to the beat")
+}
+
 enum class LiveTheme(
     val id: String,
     val label: String,

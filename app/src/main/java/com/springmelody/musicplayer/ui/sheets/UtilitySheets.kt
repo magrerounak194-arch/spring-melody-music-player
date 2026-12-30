@@ -302,6 +302,7 @@ object SettingsSheet {
         context: Context,
         onOpenThemes: () -> Unit,
         onOpenEq: () -> Unit,
+        onOpenCat: () -> Unit,
         onRescan: () -> Unit,
         onChanged: () -> Unit
     ) {
@@ -309,6 +310,9 @@ object SettingsSheet {
 
         body.addView(GlassSheetFactory.actionButton(context, "✦ Open Live Themes & Glass Studio", primary = true) {
             dialog.dismiss(); onOpenThemes()
+        })
+        body.addView(GlassSheetFactory.actionButton(context, "🐱 Dancing Cat Companion Options") {
+            dialog.dismiss(); onOpenCat()
         })
         body.addView(GlassSheetFactory.actionButton(context, "🎛 Open 10-Band HD Equalizer & Effects") {
             dialog.dismiss(); onOpenEq()
@@ -399,7 +403,7 @@ object SettingsSheet {
             }
         })
         body.addView(TextView(context).apply {
-            text = "Spring Melody Glass Player v1.0.0\nMedia3 ExoPlayer • 10-Band DynamicsProcessing HD DSP\nEngine: ${PlayerController.service?.audioEffects?.getEngineStatus() ?: "Ready"}"
+            text = "Spring Melody Glass Player v1.1.0\nMedia3 ExoPlayer • 10-Band DynamicsProcessing HD DSP\nEngine: ${PlayerController.service?.audioEffects?.getEngineStatus() ?: "Ready"}"
             setTextColor(Color.argb(170, 225, 238, 248))
             textSize = 11.5f
             gravity = Gravity.CENTER

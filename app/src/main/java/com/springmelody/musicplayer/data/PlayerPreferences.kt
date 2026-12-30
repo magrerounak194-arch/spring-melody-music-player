@@ -105,6 +105,35 @@ object PlayerPreferences {
         get() = prefs.getBoolean("show_art_glow", true)
         set(v) = prefs.edit().putBoolean("show_art_glow", v).apply()
 
+    // --- Dancing Cat Companion ---
+    var catDanceMode: CatDanceMode
+        get() = runCatching { CatDanceMode.valueOf(prefs.getString("cat_dance_mode", CatDanceMode.FLOATING.name)!!) }.getOrDefault(CatDanceMode.FLOATING)
+        set(v) = prefs.edit().putString("cat_dance_mode", v.name).apply()
+
+    var catDanceStyle: CatDanceStyle
+        get() = runCatching { CatDanceStyle.valueOf(prefs.getString("cat_dance_style", CatDanceStyle.HIP_HOP.name)!!) }.getOrDefault(CatDanceStyle.HIP_HOP)
+        set(v) = prefs.edit().putString("cat_dance_style", v.name).apply()
+
+    var catSizePercent: Int // 60..160
+        get() = prefs.getInt("cat_size_pct", 100)
+        set(v) = prefs.edit().putInt("cat_size_pct", v.coerceIn(60, 160)).apply()
+
+    var catShowNotes: Boolean
+        get() = prefs.getBoolean("cat_show_notes", true)
+        set(v) = prefs.edit().putBoolean("cat_show_notes", v).apply()
+
+    var catShowGlowRing: Boolean
+        get() = prefs.getBoolean("cat_show_glow_ring", true)
+        set(v) = prefs.edit().putBoolean("cat_show_glow_ring", v).apply()
+
+    var catPosXFraction: Float
+        get() = prefs.getFloat("cat_pos_x", 0.78f)
+        set(v) = prefs.edit().putFloat("cat_pos_x", v.coerceIn(0.05f, 0.95f)).apply()
+
+    var catPosYFraction: Float
+        get() = prefs.getFloat("cat_pos_y", 0.50f)
+        set(v) = prefs.edit().putFloat("cat_pos_y", v.coerceIn(0.12f, 0.85f)).apply()
+
     // --- Studio Audio Engine ---
     var eqEnabled: Boolean
         get() = prefs.getBoolean("eq_enabled", true)

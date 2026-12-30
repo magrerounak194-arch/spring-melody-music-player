@@ -34,6 +34,12 @@ object ThemesGlassSheet {
         fun rebuild() {
             body.removeAllViews()
 
+            // Quick Dancing Cat Companion toggle card
+            body.addView(GlassSheetFactory.actionButton(context, "🐱 Dancing Cat Companion (${PlayerPreferences.catDanceMode.label} • ${PlayerPreferences.catDanceStyle.label})") {
+                dialog.dismiss()
+                CatDanceSheet.show(context) { onVisualChanged() }
+            })
+
             // Live Themes
             body.addView(GlassSheetFactory.sectionLabel(context, "Live Themes"))
             body.addView(

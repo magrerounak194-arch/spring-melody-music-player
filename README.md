@@ -4,9 +4,10 @@ A full-featured native Android Music Player (Kotlin + Media3 ExoPlayer) combinin
 
 ## Features
 
-- **Dual Glass Modes:**
+- **Dual Glass Modes + Dancing Cat Companion:**
   - **Now Playing Mode:** Full-screen blurred ambient backdrop, rounded glass-framed artwork, animated mirrored **Waveform Seek Bar**, iridescent **prismatic circular Play/Pause button**, Heart, Add to Playlist, Track Info, Shuffle, Repeat, and bottom frosted dock (`Equalizer`, `Lyrics`, `Sleep Timer`, `Share`, `Queue`, `Volume`).
   - **3D Floating Glass Cards Mode:** Animated translucent frosted-glass cards floating at perspective depth layers with swipe-to-change-song spring physics, inline card controls, gyroscope 3D parallax, and **5 card layouts** (`3D Floating Glass`, `Glass Carousel`, `Coverflow Tilt`, `Card Stack Deck`, `Orbit Ring`).
+  - **🐱 Dancing Cat Companion (New in v1.1.0):** Animated DJ kitten character (4 high-res transparent cutout poses + original photo card mode) that dances continuously to the beat until the entire song ends! Choose **Floating Cat** (draggable anywhere on screen), **Center Stage** (`🐱 Cat` tab), or **Off**, with 5 dance styles (`Hip-Hop Groove`, `Beat Drop Jump`, `Chill Vibe Sway`, `Party Flip & Spark`, `Original Photo`), size slider, glowing beat halo, and floating music notes (`♪ ♫ ✦`).
 - **Studio HD Audio Engine:**
   - **Media3 ExoPlayer** foreground playback service with lock screen/notification controls, audio focus/ducking, headset unplug pause, gapless playback, and crossfade (0–12 s).
   - **10-Band HD Equalizer** (`DynamicsProcessing` on Android 9+ with `Equalizer` fallback), **Crystal Clarity Soft-Limiter**, **Bass Boost**, **3D Surround Virtualizer**, **Loudness Enhancer**, **Acoustic Reverb presets**, **Stereo Balance (L ↔ R)**, **Speed (0.5x–2.0x)**, and **Pitch control**.

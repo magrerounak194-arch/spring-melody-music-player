@@ -34,12 +34,15 @@ import com.springmelody.musicplayer.audio.MusicPlaybackService
 import com.springmelody.musicplayer.audio.PlaybackSnapshot
 import com.springmelody.musicplayer.audio.PlayerController
 import com.springmelody.musicplayer.data.CardLayoutMode
+import com.springmelody.musicplayer.data.CatDanceMode
+import com.springmelody.musicplayer.data.CatDanceStyle
 import com.springmelody.musicplayer.data.LiveTheme
 import com.springmelody.musicplayer.data.MusicRepository
 import com.springmelody.musicplayer.data.PlayerPreferences
 import com.springmelody.musicplayer.data.RepeatMode
 import com.springmelody.musicplayer.data.Song
 import com.springmelody.musicplayer.databinding.ActivityMainBinding
+import com.springmelody.musicplayer.ui.sheets.CatDanceSheet
 import com.springmelody.musicplayer.ui.sheets.EqualizerSheet
 import com.springmelody.musicplayer.ui.sheets.LibrarySheet
 import com.springmelody.musicplayer.ui.sheets.LyricsSheet
@@ -55,10 +58,13 @@ import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity(), SensorEventListener {
 
+    private enum class StageTab { PLAYER, CARDS, CAT }
+
     private lateinit var binding: ActivityMainBinding
     private var playbackService: MusicPlaybackService? = null
     private var isBound = false
-    private var isCardsMode = false
+    private var activeStageTab = StageTab.PLAYER
+    private val isCardsMode: Boolean get() = activeStageTab == StageTab.CARDS
     private var currentSnapshot = PlaybackSnapshot()
     private var currentAccent = Color.parseColor("#88E8FF")
     private var currentSecondary = Color.parseColor("#FFA6C9")
@@ -133,9 +139,14 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         setupSensors()
         setupListeners()
 
-        isCardsMode = PlayerPreferences.startInCardsMode
-        switchStageMode(isCardsMode, animate = false)
+        val initTab = when {
+            PlayerPreferences.catDanceMode == CatDanceMode.STAGE -> StageTab.CAT
+            PlayerPreferences.startInCardsMode -> StageTab.CARDS
+            else -> StageTab.PLAYER
+        }
+        switchStageTab(initTab, animate = false)
         applyVisualTheme()
+        binding.rootContainer.post { updateFloatingCatLayout() }
 
         // Start and bind uninterrupted foreground playback service
         val svcIntent = Intent(this, MusicPlaybackService::class.java)
@@ -197,12 +208,37 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         binding.tvSongTitle.isSelected = true // smooth marquee for long song titles
 
         // Top bar & mode tabs
-        binding.btnModeToggleLeft.setOnClickListener { switchStageMode(!isCardsMode, animate = true) }
-        binding.tabCards.setOnClickListener { switchStageMode(true, animate = true) }
-        binding.tabPlayer.setOnClickListener { switchStageMode(false, animate = true) }
+        binding.btnModeToggleLeft.setOnClickListener {
+            val next = when (activeStageTab) {
+                StageTab.PLAYER -> StageTab.CARDS
+                StageTab.CARDS -> StageTab.CAT
+                StageTab.CAT -> StageTab.PLAYER
+            }
+            switchStageTab(next, animate = true)
+        }
+        binding.tabCards.setOnClickListener { switchStageTab(StageTab.CARDS, animate = true) }
+        binding.tabPlayer.setOnClickListener { switchStageTab(StageTab.PLAYER, animate = true) }
         binding.tabLibrary.setOnClickListener { openLibrary() }
+        binding.tabCat.setOnClickListener { switchStageTab(StageTab.CAT, animate = true) }
         binding.btnThemes.setOnClickListener { openThemesStudio() }
         binding.btnMore.setOnClickListener { showMoreMenu(it) }
+
+        // Configure Dancing Cat Views (Center Stage + Floating Companion!)
+        binding.catStageView.isStageMode = true
+        binding.catStageView.isDraggable = false
+        binding.catStageView.onTapCat = { cycleCatDanceStyle() }
+        binding.catStageView.onLongPressCat = { openCatOptions() }
+
+        binding.floatingCatOverlay.isStageMode = false
+        binding.floatingCatOverlay.isDraggable = true
+        binding.floatingCatOverlay.onTapCat = { cycleCatDanceStyle() }
+        binding.floatingCatOverlay.onLongPressCat = { openCatOptions() }
+
+        binding.btnCatCycleStyle.setOnClickListener { cycleCatDanceStyle() }
+        binding.btnCatOpenOptions.setOnClickListener { openCatOptions() }
+        binding.btnCatPlayPause.setOnClickListener { playbackService?.togglePlayPause() }
+        binding.btnCatNext.setOnClickListener { playbackService?.next(false) }
+        binding.btnCatPrev.setOnClickListener { playbackService?.previous() }
 
         // Cycle 3D Floating Card Layout chip
         binding.btnCycleCardLayout.setOnClickListener {
@@ -217,7 +253,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         // Artwork gestures (Photo 1 screen)
         binding.artworkFrame.onSwipeNext = { playbackService?.next(false) }
         binding.artworkFrame.onSwipePrev = { playbackService?.previous() }
-        binding.artworkFrame.onSwipeUp = { switchStageMode(true, animate = true) }
+        binding.artworkFrame.onSwipeUp = { switchStageTab(StageTab.CARDS, animate = true) }
         binding.artworkFrame.onDoubleTapSide = { forward ->
             val stepMs = PlayerPreferences.doubleTapSeekSec * 1000L
             playbackService?.seekBy(if (forward) stepMs else -stepMs)
@@ -244,7 +280,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 binding.floatingCardsStage.invalidate()
             }
             override fun onOpenNowPlaying() {
-                switchStageMode(false, animate = true)
+                switchStageTab(StageTab.PLAYER, animate = true)
             }
         }
 
@@ -307,29 +343,92 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         binding.dockVolume.setOnClickListener { VolumeSheet.show(this) }
     }
 
-    private fun switchStageMode(cards: Boolean, animate: Boolean) {
-        isCardsMode = cards
-        binding.liveBackground.setCardsMode(cards)
+    private fun switchStageTab(tab: StageTab, animate: Boolean) {
+        activeStageTab = tab
+        binding.liveBackground.setCardsMode(tab == StageTab.CARDS)
         binding.btnCycleCardLayout.text = "${PlayerPreferences.cardLayoutMode.label} • Swipe to change ⟳"
+        binding.btnCatCycleStyle.text = "${PlayerPreferences.catDanceStyle.label} ⟳"
 
-        binding.tabCards.setBackgroundResource(if (cards) R.drawable.bg_glass_chip_active else 0)
-        binding.tabPlayer.setBackgroundResource(if (!cards) R.drawable.bg_glass_chip_active else 0)
-        binding.btnModeToggleLeft.rotation = if (cards) 180f else 0f
-        binding.tvTopHeader.text = if (cards) "FLOATING CARDS" else "NOW PLAYING"
+        binding.tabCards.setBackgroundResource(if (tab == StageTab.CARDS) R.drawable.bg_glass_chip_active else 0)
+        binding.tabPlayer.setBackgroundResource(if (tab == StageTab.PLAYER) R.drawable.bg_glass_chip_active else 0)
+        binding.tabCat.setBackgroundResource(if (tab == StageTab.CAT) R.drawable.bg_glass_chip_active else 0)
 
-        if (animate && PlayerPreferences.animationsEnabled) {
-            val outView = if (cards) binding.nowPlayingContainer else binding.cardsStageContainer
-            val inView = if (cards) binding.cardsStageContainer else binding.nowPlayingContainer
-            outView.animate().alpha(0f).scaleX(0.95f).scaleY(0.95f).setDuration(180).withEndAction {
-                outView.visibility = View.GONE
-                outView.alpha = 1f; outView.scaleX = 1f; outView.scaleY = 1f
-            }.start()
-            inView.alpha = 0f; inView.scaleX = 1.04f; inView.scaleY = 1.04f
-            inView.visibility = View.VISIBLE
-            inView.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(240).start()
-        } else {
-            binding.nowPlayingContainer.visibility = if (cards) View.GONE else View.VISIBLE
-            binding.cardsStageContainer.visibility = if (cards) View.VISIBLE else View.GONE
+        binding.btnModeToggleLeft.rotation = if (tab == StageTab.CARDS) 180f else if (tab == StageTab.CAT) 90f else 0f
+        binding.tvTopHeader.text = when (tab) {
+            StageTab.CARDS -> "FLOATING CARDS"
+            StageTab.CAT -> "DANCING CAT"
+            StageTab.PLAYER -> "NOW PLAYING"
+        }
+
+        val targetView = when (tab) {
+            StageTab.PLAYER -> binding.nowPlayingContainer
+            StageTab.CARDS -> binding.cardsStageContainer
+            StageTab.CAT -> binding.catStageContainer
+        }
+        val allViews = listOf(binding.nowPlayingContainer, binding.cardsStageContainer, binding.catStageContainer)
+        allViews.forEach { v ->
+            if (v === targetView) {
+                if (animate && PlayerPreferences.animationsEnabled && v.visibility != View.VISIBLE) {
+                    v.alpha = 0f; v.scaleX = 1.03f; v.scaleY = 1.03f
+                    v.visibility = View.VISIBLE
+                    v.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(220).start()
+                } else {
+                    v.alpha = 1f; v.scaleX = 1f; v.scaleY = 1f
+                    v.visibility = View.VISIBLE
+                }
+            } else {
+                v.animate().cancel()
+                v.visibility = View.GONE
+            }
+        }
+        updateFloatingCatLayout()
+    }
+
+    private fun cycleCatDanceStyle() {
+        val styles = CatDanceStyle.values()
+        val next = styles[(styles.indexOf(PlayerPreferences.catDanceStyle) + 1) % styles.size]
+        PlayerPreferences.catDanceStyle = next
+        binding.btnCatCycleStyle.text = "${next.label} ⟳"
+        binding.catStageView.triggerCutePop()
+        binding.floatingCatOverlay.triggerCutePop()
+        Toast.makeText(this, "Cat Dance: ${next.label}", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun openCatOptions() {
+        CatDanceSheet.show(this) {
+            when (PlayerPreferences.catDanceMode) {
+                CatDanceMode.STAGE -> switchStageTab(StageTab.CAT, animate = true)
+                else -> if (activeStageTab == StageTab.CAT) switchStageTab(StageTab.PLAYER, animate = true)
+            }
+            binding.btnCatCycleStyle.text = "${PlayerPreferences.catDanceStyle.label} ⟳"
+            updateFloatingCatLayout()
+            renderSnapshot(currentSnapshot)
+        }
+    }
+
+    private fun updateFloatingCatLayout() {
+        val showFloating = PlayerPreferences.catDanceMode == CatDanceMode.FLOATING && activeStageTab != StageTab.CAT
+        binding.floatingCatOverlay.visibility = if (showFloating) View.VISIBLE else View.GONE
+        if (!showFloating) return
+
+        val scale = PlayerPreferences.catSizePercent / 100f
+        val baseW = dp(128)
+        val baseH = dp(152)
+        val targetW = (baseW * scale).toInt()
+        val targetH = (baseH * scale).toInt()
+        val lp = binding.floatingCatOverlay.layoutParams
+        if (lp.width != targetW || lp.height != targetH) {
+            lp.width = targetW
+            lp.height = targetH
+            binding.floatingCatOverlay.layoutParams = lp
+        }
+        val pw = binding.rootContainer.width
+        val ph = binding.rootContainer.height
+        if (pw > 0 && ph > 0) {
+            val tx = (pw * PlayerPreferences.catPosXFraction - targetW * 0.5f).coerceIn(0f, (pw - targetW).coerceAtLeast(0).toFloat())
+            val ty = (ph * PlayerPreferences.catPosYFraction - targetH * 0.5f).coerceIn(dp(60).toFloat(), (ph - targetH - dp(70)).coerceAtLeast(0).toFloat())
+            binding.floatingCatOverlay.x = tx
+            binding.floatingCatOverlay.y = ty
         }
     }
 
@@ -339,6 +438,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             binding.tvSongTitle.text = song.title
             binding.tvSongArtist.text = "${song.artist} • ${song.genre}"
             binding.tvTopSubtitle.text = song.album
+            binding.tvCatSongTitle.text = song.title
 
             val art = BitmapLoader.getSongArt(this, song, 512)
             val theme = LiveTheme.fromId(PlayerPreferences.liveThemeId)
@@ -351,6 +451,13 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             binding.artworkFrame.setSong(song)
             binding.artworkFrame.setState(snap.isPlaying, snap.liveEnergy, currentAccent)
         }
+
+        binding.tvCatSongStatus.text = if (snap.isPlaying) "Dancing non-stop • ${PlayerPreferences.catDanceStyle.label} ♪" else "Paused • Waiting for the beat"
+        binding.btnCatCycleStyle.text = "${PlayerPreferences.catDanceStyle.label} ⟳"
+        binding.catStageView.setPlaybackState(snap.isPlaying, snap.liveEnergy, currentAccent, currentSecondary)
+        binding.floatingCatOverlay.setPlaybackState(snap.isPlaying, snap.liveEnergy, currentAccent, currentSecondary)
+        binding.btnCatPlayPause.setState(snap.isPlaying, snap.liveEnergy)
+        binding.btnCatPlayPause.setAccentColors(currentAccent, currentSecondary)
 
         val dur = snap.durationMs.coerceAtLeast(1L)
         binding.waveformSeekBar.setProgress(snap.positionMs.toFloat() / dur, snap.isPlaying)
@@ -402,6 +509,9 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         binding.floatingCardsStage.invalidate()
         binding.waveformSeekBar.invalidate()
         binding.btnPlayPause.invalidate()
+        binding.catStageView.invalidate()
+        binding.floatingCatOverlay.invalidate()
+        updateFloatingCatLayout()
 
         if (PlayerPreferences.keepScreenOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -437,25 +547,35 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private fun showMoreMenu(anchor: View) {
         val pop = PopupMenu(this, anchor)
         pop.menu.add(0, 1, 0, "All Settings")
-        pop.menu.add(0, 2, 1, "Live Themes & Glass Studio")
-        pop.menu.add(0, 3, 2, "HD Studio Equalizer")
-        pop.menu.add(0, 4, 3, "Music Library & Playlists")
-        pop.menu.add(0, 5, 4, "Switch View (${if (isCardsMode) "Now Playing" else "3D Floating Cards"})")
-        pop.menu.add(0, 6, 5, "Rescan Phone Songs")
-        pop.menu.add(0, 7, 6, "Track Audio Specs")
+        pop.menu.add(0, 8, 1, "🐱 Dancing Cat Options")
+        pop.menu.add(0, 2, 2, "Live Themes & Glass Studio")
+        pop.menu.add(0, 3, 3, "HD Studio Equalizer")
+        pop.menu.add(0, 4, 4, "Music Library & Playlists")
+        pop.menu.add(0, 5, 5, "Switch Stage (Player / Cards / Cat)")
+        pop.menu.add(0, 6, 6, "Rescan Phone Songs")
+        pop.menu.add(0, 7, 7, "Track Audio Specs")
         pop.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 1 -> SettingsSheet.show(
                     this,
                     onOpenThemes = { openThemesStudio() },
                     onOpenEq = { openEqualizer() },
+                    onOpenCat = { openCatOptions() },
                     onRescan = { playbackService?.refreshLibrary(keepCurrent = true) },
                     onChanged = { applyVisualTheme() }
                 )
+                8 -> openCatOptions()
                 2 -> openThemesStudio()
                 3 -> openEqualizer()
                 4 -> openLibrary()
-                5 -> switchStageMode(!isCardsMode, animate = true)
+                5 -> {
+                    val next = when (activeStageTab) {
+                        StageTab.PLAYER -> StageTab.CARDS
+                        StageTab.CARDS -> StageTab.CAT
+                        StageTab.CAT -> StageTab.PLAYER
+                    }
+                    switchStageTab(next, animate = true)
+                }
                 6 -> {
                     val list = playbackService?.refreshLibrary(keepCurrent = true)
                     Toast.makeText(this, "Found ${list?.size ?: 0} songs", Toast.LENGTH_SHORT).show()

@@ -134,11 +134,23 @@
                 android:layout_width="wrap_content"
                 android:layout_height="26dp"
                 android:gravity="center"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
                 android:text="Library"
                 android:textColor="#DDFFFFFF"
-                android:textSize="12sp"
+                android:textSize="11.8sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tabCat"
+                android:layout_width="wrap_content"
+                android:layout_height="26dp"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="🐱 Cat"
+                android:textColor="#DDFFFFFF"
+                android:textSize="11.8sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -392,6 +404,123 @@
                         android:textStyle="bold" />
                 </LinearLayout>
             </FrameLayout>
+
+            <!-- ========== FULL CENTER DANCING CAT STAGE ========== -->
+            <LinearLayout
+                android:id="@+id/catStageContainer"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:paddingBottom="10dp"
+                android:visibility="gone">
+
+                <com.springmelody.musicplayer.ui.views.DancingCatView
+                    android:id="@+id/catStageView"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/tvCatSongTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:text="Melody of Springtime"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvCatSongStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Dancing non-stop to the beat ♪"
+                    android:textColor="#CCFFFFFF"
+                    android:textSize="12.5sp" />
+
+                <!-- Quick Stage Dance Style + Options Row -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/btnCatCycleStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_glass_pill"
+                        android:gravity="center"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="Hip-Hop Groove ⟳"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <Space android:layout_width="10dp" android:layout_height="1dp" />
+
+                    <TextView
+                        android:id="@+id/btnCatOpenOptions"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_glass_pill"
+                        android:gravity="center"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:text="⚙ Cat Options"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Mini Transport Controls for Cat Stage -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <ImageButton
+                        android:id="@+id/btnCatPrev"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Previous"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_prev"
+                        app:tint="#FFFFFFFF" />
+
+                    <Space android:layout_width="16dp" android:layout_height="1dp" />
+
+                    <com.springmelody.musicplayer.ui.views.GlassPlayButtonView
+                        android:id="@+id/btnCatPlayPause"
+                        android:layout_width="72dp"
+                        android:layout_height="72dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="Play or Pause" />
+
+                    <Space android:layout_width="16dp" android:layout_height="1dp" />
+
+                    <ImageButton
+                        android:id="@+id/btnCatNext"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Next"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_next"
+                        app:tint="#FFFFFFFF" />
+                </LinearLayout>
+            </LinearLayout>
         </FrameLayout>
 
         <!-- ========== PHOTO 1 EXACT BOTTOM FROSTED GLASS DOCK ========== -->
@@ -486,4 +615,12 @@
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
+
+    <!-- Draggable Floating Dancing Cat Companion Overlay (dances anywhere on screen!) -->
+    <com.springmelody.musicplayer.ui.views.DancingCatView
+        android:id="@+id/floatingCatOverlay"
+        android:layout_width="132dp"
+        android:layout_height="156dp"
+        android:elevation="12dp"
+        android:visibility="visible" />
 </FrameLayout>
