@@ -23,7 +23,8 @@ A full-featured native Android Music Player (Kotlin + Media3 ExoPlayer) combinin
 
 ## Download APK
 
-Download the ready-to-install APK from the **Releases** tab of this repository (`SpringMelodyMusicPlayer.apk`).
+- **Direct Download (16 MB, v2-signed, Android 7.0+):** [Download SpringMelodyMusicPlayer.apk](https://github.com/magrerounak194-arch/spring-melody-music-player/raw/main/releases/SpringMelodyMusicPlayer.apk)
+- **File location in repo:** [`releases/SpringMelodyMusicPlayer.apk`](releases/SpringMelodyMusicPlayer.apk)
 
 ## Build from Source
 
